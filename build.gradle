@@ -34,6 +34,7 @@ dependencies {
     // PostgreSQL
     implementation 'io.quarkus:quarkus-jdbc-postgresql'
     implementation 'io.quarkus:quarkus-hibernate-orm-panache'
+    implementation 'io.quarkus:quarkus-flyway'
     
     // Keycloak/OIDC
     implementation 'io.quarkus:quarkus-oidc'

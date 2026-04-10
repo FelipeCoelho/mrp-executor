@@ -13,7 +13,7 @@ class MrpExecutorResourceTest {
     @Test
     void testListJobs() {
         given()
-            .when().get("/api/jobs")
+            .when().get("/v1/jobs")
             .then()
                 .statusCode(200)
                 .contentType(ContentType.JSON);
@@ -32,7 +32,7 @@ class MrpExecutorResourceTest {
         given()
             .contentType(ContentType.JSON)
             .body(jobJson)
-            .when().post("/api/jobs")
+            .when().post("/v1/jobs")
             .then()
                 .statusCode(201)
                 .body("id", notNullValue())
@@ -53,14 +53,14 @@ class MrpExecutorResourceTest {
         String id = given()
             .contentType(ContentType.JSON)
             .body(jobJson)
-            .when().post("/api/jobs")
+            .when().post("/v1/jobs")
             .then()
                 .statusCode(201)
                 .extract().path("id");
 
         given()
             .contentType(ContentType.JSON)
-            .when().post("/api/jobs/" + id + "/execute")
+            .when().post("/v1/jobs/" + id + "/execute")
             .then()
                 .statusCode(200)
                 .body("status", equalTo("COMPLETED"))
@@ -70,7 +70,7 @@ class MrpExecutorResourceTest {
     @Test
     void testGetStats() {
         given()
-            .when().get("/api/jobs/stats")
+            .when().get("/v1/jobs/stats")
             .then()
                 .statusCode(200)
                 .body("total", notNullValue());
@@ -79,7 +79,7 @@ class MrpExecutorResourceTest {
     @Test
     void testJobNotFound() {
         given()
-            .when().get("/api/jobs/non-existent-id")
+            .when().get("/v1/jobs/non-existent-id")
             .then()
                 .statusCode(404);
     }
