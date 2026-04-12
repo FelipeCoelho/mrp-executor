@@ -11,6 +11,7 @@ repositories {
 dependencies {
     // Quarkus BOM
     implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:3.8.1")
+    testImplementation enforcedPlatform("io.quarkus.platform:quarkus-bom:3.8.1")
     
     // REST and JSON
     implementation 'io.quarkus:quarkus-resteasy-reactive-jackson'
@@ -43,6 +44,8 @@ dependencies {
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.quarkus:quarkus-junit5-mockito'
     testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'org.assertj:assertj-core:3.25.3'
+    testImplementation 'io.quarkus:quarkus-jdbc-h2'
 }
 
 group 'com.mrp'
