@@ -1,12 +1,20 @@
 package com.oncoprod.mrp.adapter.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "stock", uniqueConstraints = @UniqueConstraint(columnNames = {"material_id", "cd_id"}))
+@Getter
+@Setter
+@NoArgsConstructor
 public class StockJpaEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -46,32 +54,14 @@ public class StockJpaEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    public StockJpaEntity() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public MaterialJpaEntity getMaterial() { return material; }
-    public void setMaterial(MaterialJpaEntity material) { this.material = material; }
-    public DistributionCenterJpaEntity getCenter() { return center; }
-    public void setCenter(DistributionCenterJpaEntity center) { this.center = center; }
-    public BigDecimal getFreeStock() { return freeStock; }
-    public void setFreeStock(BigDecimal freeStock) { this.freeStock = freeStock; }
-    public BigDecimal getQualityControlStock() { return qualityControlStock; }
-    public void setQualityControlStock(BigDecimal qualityControlStock) { this.qualityControlStock = qualityControlStock; }
-    public BigDecimal getConsignmentBalance() { return consignmentBalance; }
-    public void setConsignmentBalance(BigDecimal consignmentBalance) { this.consignmentBalance = consignmentBalance; }
-    public BigDecimal getTransitBalance() { return transitBalance; }
-    public void setTransitBalance(BigDecimal transitBalance) { this.transitBalance = transitBalance; }
-    public BigDecimal getPendingDeliveryBalance() { return pendingDeliveryBalance; }
-    public void setPendingDeliveryBalance(BigDecimal pendingDeliveryBalance) { this.pendingDeliveryBalance = pendingDeliveryBalance; }
-    public int getExternalLeadTime() { return externalLeadTime; }
-    public void setExternalLeadTime(int externalLeadTime) { this.externalLeadTime = externalLeadTime; }
-    public int getInternalLeadTime() { return internalLeadTime; }
-    public void setInternalLeadTime(int internalLeadTime) { this.internalLeadTime = internalLeadTime; }
-
     @PrePersist
-    void prePersist() { createdAt = LocalDateTime.now(); updatedAt = LocalDateTime.now(); }
+    void prePersist() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
 
     @PreUpdate
-    void preUpdate() { updatedAt = LocalDateTime.now(); }
+    void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

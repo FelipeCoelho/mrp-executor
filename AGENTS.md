@@ -5,7 +5,7 @@
 **Projeto:** Simulador de Compras (MRP) - Marca Oncoprod  
 **Código:** SIAP-2023-0016  
 **Patrocinador:** Sergio Chibante  
-**Líder:** Juliana Logli  
+**Líder:** Juliana Logli
 
 **Objetivo:** Automatizar o planejamento de necessidades de materiais (medicamentos) com base em parâmetros operacionais, logísticos e regulatórios. Hoje o processo é feito manualmente via planilhas Excel, com dados extraídos de diversos sistemas.
 
@@ -28,7 +28,7 @@ A solução é composta por **7 componentes** independentes (conforme diagrama d
 **Stack Backend:** Java 21, Quarkus, Hibernate + Panache, PostgreSQL, Redis  
 **Infra:** Azure (AKS), Docker, Azure DevOps, Azure Key Vault  
 **Autenticação:** Keycloak (OIDC + RBAC)  
-**Monitoramento:** Datadog (APM, logs, tracing OpenTelemetry)  
+**Monitoramento:** Datadog (APM, logs, tracing OpenTelemetry)
 
 ---
 
@@ -402,28 +402,28 @@ GET /v1/mrp/resultados?dataMrp=2026-03-20&pagina=1&tamanhoPagina=100
 
 Resposta:
 {
-  "dados": [
-    {
-      "material": { /* todos os 53 campos de 7.1 */ },
-      "cd": { /* 4 campos de 7.2 */ },
-      "estoque": { /* 22 campos de 7.3 */ },
-      "consumo": { /* 17 campos de 7.4 */ },
-      "premissa": { /* campos de 7.5 */ },
-      "contrato": { /* campos de 7.6 se vigente */ },
-      "calculosPreco": { /* 8.1.1, 8.1.2 */ },
-      "calculosEstoque": { /* 8.2.1 a 8.2.23 */ },
-      "calculosConsumo": { /* 8.3.1 a 8.3.7 */ },
-      "proposta": 150,
-      "premissaAcatada": "MATERIAL_CD",
-      "porcentagemCd": 0.35
-    }
-  ],
-  "paginacao": {
-    "paginaAtual": 1,
-    "totalPaginas": 150,
-    "totalRegistros": 15000,
-    "registrosPorPagina": 100
-  }
+"dados": [
+{
+"material": { /* todos os 53 campos de 7.1 */ },
+"cd": { /* 4 campos de 7.2 */ },
+"estoque": { /* 22 campos de 7.3 */ },
+"consumo": { /* 17 campos de 7.4 */ },
+"premissa": { /* campos de 7.5 */ },
+"contrato": { /* campos de 7.6 se vigente */ },
+"calculosPreco": { /* 8.1.1, 8.1.2 */ },
+"calculosEstoque": { /* 8.2.1 a 8.2.23 */ },
+"calculosConsumo": { /* 8.3.1 a 8.3.7 */ },
+"proposta": 150,
+"premissaAcatada": "MATERIAL_CD",
+"porcentagemCd": 0.35
+}
+],
+"paginacao": {
+"paginaAtual": 1,
+"totalPaginas": 150,
+"totalRegistros": 15000,
+"registrosPorPagina": 100
+}
 }
 ```
 
@@ -495,6 +495,194 @@ adapters/
 - Portas como interfaces no domínio
 - Adapters implementam as portas
 - Flyway para migrations
+- **PREFERÊNCIA: Usar anotações (@Getter, @AllArgsConstructor) ao invés de getters/setters manuais**
+
+### 14.1 Padrão de Classes: Anotações vs Getters/Setters (PREFERIDO)
+
+**PREFERÊNCIA: Usar anotações + Construtor ao invés de Getters/Setters**
+
+O projeto segue uma arquitetura **limpa e idiomática** para Java/Quarkus. Quando criar classes de domínio, DTOs e entidades:
+
+#### ✅ PADRÃO RECOMENDADO (com Lombok + Construtor)
+
+```java
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.ToString;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+
+@AllArgsConstructor
+@Getter
+@ToString
+public class Material extends PanacheEntity {
+    
+    private String codigoSap;
+    private String descricao;
+    private String categoriaOncoprod;
+    private BigDecimal precoFabrica;
+    
+    // O Lombok gera automaticamente:
+    // - Construtor com todos os parâmetros (via @AllArgsConstructor)
+    // - Getters para cada campo (via @Getter)
+    // - toString() (via @ToString)
+}
+```
+
+**O que cada anotação faz:**
+
+| Anotação | Função | Benefício |
+|---|---|---|
+| `@AllArgsConstructor` | Gera construtor com todos os atributos como parâmetros | Imutabilidade por padrão; força injeção explícita de dependências |
+| `@Getter` | Cria métodos getter para cada atributo privado | Evita boilerplate repetitivo; menos código a manter |
+| `@ToString` | Gera automático o método `toString()` | Facilita logs e debug; melhor rastreabilidade |
+| `@Slf4j` | (opcional) Injeta logger automático | Padroniza logging sem duplicação de código |
+
+#### ❌ EVITAR (Getters/Setters manuais + sem construtor)
+
+```java
+// NÃO FAÇA ISTO:
+public class Material {
+    private String codigoSap;
+    private String descricao;
+    
+    public String getCodigoSap() { return codigoSap; }
+    public void setCodigoSap(String codigoSap) { this.codigoSap = codigoSap; }
+    
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    
+    // Sem construtor = instâncias inconsistentes
+}
+```
+
+**Por que evitar:** Código repetitivo, sem construtor claro, risco de estados inconsistentes, getter/setter manual é anti-padrão moderno.
+
+#### 📋 Exemplo Completo: Classe de Domínio com Validação
+
+```java
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.ToString;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import java.math.BigDecimal;
+
+@AllArgsConstructor
+@Getter
+@ToString
+public class CentroDistribuicao extends PanacheEntity {
+    
+    private String codigoSap;          // Identificador único (SAP)
+    private String descricao;          // Nome descritivo
+    private String cnpj;               // Número de cadastro
+    private String tipoCD;             // Regional, Pulmão, etc
+    private Boolean isPulmao;          // Flag de CD Pulmão
+    
+    // Construtor adicional com validações (se necessário)
+    public CentroDistribuicao(String codigoSap, String descricao, Boolean isPulmao) {
+        if (codigoSap == null || codigoSap.isBlank()) {
+            throw new IllegalArgumentException("Código SAP não pode ser vazio");
+        }
+        this.codigoSap = codigoSap;
+        this.descricao = descricao;
+        this.isPulmao = isPulmao != null ? isPulmao : false;
+    }
+}
+```
+
+#### 🔧 Exemplo: DTO com Builder (para requisições HTTP)
+
+```java
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+
+@Builder
+@AllArgsConstructor
+@Getter
+public class MRPExecutionRequestDTO {
+    
+    private List<String> centrosDistribuicao;
+    private String categoriaMaterial;
+    private String periodicidade;
+    private LocalDate dataInicial;
+    private LocalDate dataFinal;
+    private Boolean suspenderSabados;
+    
+    // @Builder gera builder automático:
+    // MRPExecutionRequestDTO.builder()
+    //     .centrosDistribuicao(Arrays.asList("DF22"))
+    //     .categoriaMaterial("ONCOLOGIA")
+    //     .build();
+}
+```
+
+#### 🏗️ Resumo das Vantagens
+
+| Aspecto | Anotações (Lombok) | Getters/Setters Manual |
+|---|---|---|
+| **Linhas de código** | ~10-15 linhas | ~50+ linhas |
+| **Manutenção** | Automática ao adicionar campo | Manual (fácil esquecer) |
+| **Imutabilidade** | Fácil (sem `@Setter`) | Difícil (muitos setters) |
+| **Construtores** | Automáticos (`@AllArgsConstructor`) | Raro/ausente |
+| **Rastreabilidade** | `@ToString` padrão | Precisa implementar |
+| **Legibilidade** | Alta (claro o intento) | Baixa (muito boilerplate) |
+
+---
+
+### 14.2 Dependências Necessárias (pom.xml)
+
+Adicione ao seu `pom.xml` para usar Lombok em Quarkus:
+
+```xml
+<dependency>
+    <groupId>org.projectlombok</groupId>
+    <artifactId>lombok</artifactId>
+    <version>1.18.30</version>
+    <scope>provided</scope>
+</dependency>
+
+<!-- Para Quarkus + Lombok (processamento de anotação) -->
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-lombok</artifactId>
+</dependency>
+```
+
+---
+
+### 14.3 Regra para Serviços e Adapters
+
+Em **services**, **repositories** e **resources** (REST endpoints), siga o mesmo padrão:
+
+```java
+// ✅ Recomendado: Construtor + Injeção
+@ApplicationScoped
+public class MRPExecutorService {
+    
+    private final MaterialRepository materialRepository;
+    private final EstoqueRepository estoqueRepository;
+    private final RedisCache cache;
+    
+    @Inject
+    public MRPExecutorService(MaterialRepository materialRepository,
+                              EstoqueRepository estoqueRepository,
+                              RedisCache cache) {
+        this.materialRepository = materialRepository;
+        this.estoqueRepository = estoqueRepository;
+        this.cache = cache;
+    }
+    
+    public List<MRPResultado> executarMRP(MRPExecutionRequest request) {
+        // Lógica aqui
+    }
+}
+```
+
+**Benefícios:**
+- ✅ Dependências claras no construtor (evita surpresas)
+- ✅ Fácil testar com mock (injetar dependências fake)
+- ✅ Sem `@Inject` em campo (anti-padrão)
+- ✅ Imutabilidade das dependências (`final`)
 
 ---
 
@@ -507,8 +695,8 @@ Arquivo: `src/main/resources/db/migration/V1__initial_schema.sql`
 ```sql
 -- Tabela de Materiais
 CREATE TABLE IF NOT EXISTS material (
-    id BIGSERIAL PRIMARY KEY,
-    codigo_sap VARCHAR(20) NOT NULL UNIQUE,
+                                        id BIGSERIAL PRIMARY KEY,
+                                        codigo_sap VARCHAR(20) NOT NULL UNIQUE,
     codigo_legado VARCHAR(20),
     descricao VARCHAR(255) NOT NULL,
     categoria_oncoprod VARCHAR(50),
@@ -518,26 +706,26 @@ CREATE TABLE IF NOT EXISTS material (
     status VARCHAR(20),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+    );
 
 -- Tabela de Centros de Distribuição
 CREATE TABLE IF NOT EXISTS centro_distribuicao (
-    id BIGSERIAL PRIMARY KEY,
-    codigo_sap VARCHAR(20) NOT NULL UNIQUE,
+                                                   id BIGSERIAL PRIMARY KEY,
+                                                   codigo_sap VARCHAR(20) NOT NULL UNIQUE,
     descricao VARCHAR(255) NOT NULL,
     cnpj VARCHAR(18),
     codigo_totvs VARCHAR(20),
     tipo_cd VARCHAR(50),
     is_pulmao BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+    );
 
 -- Tabela de Estoques
 CREATE TABLE IF NOT EXISTS estoque (
-    id BIGSERIAL PRIMARY KEY,
-    material_id BIGINT NOT NULL,
-    cd_id BIGINT NOT NULL,
-    qtd_estoque_livre NUMERIC(15,4),
+                                       id BIGSERIAL PRIMARY KEY,
+                                       material_id BIGINT NOT NULL,
+                                       cd_id BIGINT NOT NULL,
+                                       qtd_estoque_livre NUMERIC(15,4),
     qtd_controle_qualidade NUMERIC(15,4),
     saldo_pulmao NUMERIC(15,4),
     saldo_consignacao NUMERIC(15,4),
@@ -549,15 +737,15 @@ CREATE TABLE IF NOT EXISTS estoque (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (material_id) REFERENCES material(id),
     FOREIGN KEY (cd_id) REFERENCES centro_distribuicao(id)
-);
+    );
 
 -- Tabela de Resultados MRP
 CREATE TABLE IF NOT EXISTS mrp_resultado (
-    id BIGSERIAL PRIMARY KEY,
-    data_execucao DATE NOT NULL,
-    material_id BIGINT NOT NULL,
-    cd_id BIGINT NOT NULL,
-    qtd_proposta NUMERIC(15,4),
+                                             id BIGSERIAL PRIMARY KEY,
+                                             data_execucao DATE NOT NULL,
+                                             material_id BIGINT NOT NULL,
+                                             cd_id BIGINT NOT NULL,
+                                             qtd_proposta NUMERIC(15,4),
     premissa_acatada VARCHAR(50),
     percentual_cd NUMERIC(10,4),
     dias_estoque_projetado NUMERIC(10,2),
@@ -569,7 +757,7 @@ CREATE TABLE IF NOT EXISTS mrp_resultado (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (material_id) REFERENCES material(id),
     FOREIGN KEY (cd_id) REFERENCES centro_distribuicao(id)
-);
+    );
 
 -- Índices para Performance
 CREATE INDEX idx_material_categoria ON material(categoria_oncoprod);

@@ -39,7 +39,7 @@ public class MrpResource {
     }
 
     @POST
-    @Path("/execute")
+    @Path("/executar")
     public Response executeMrp(@Valid MrpExecutionRequest request) {
         var command = requestMapper.toCommand(request);
         commandHandler.handle(command);
@@ -53,15 +53,15 @@ public class MrpResource {
     }
 
     @GET
-    @Path("/results")
+    @Path("/resultados")
     public Response getMrpResults(
-        @QueryParam("executionDate") String executionDate,
-        @QueryParam("page") @DefaultValue("1") int page,
-        @QueryParam("pageSize") @DefaultValue("100") int pageSize,
+        @QueryParam("dataMrp") String dataMrp,
+        @QueryParam("pagina") @DefaultValue("1") int page,
+        @QueryParam("tamanhoPagina") @DefaultValue("100") int pageSize,
         @QueryParam("materialCode") String materialCode
     ) {
         var query = new FetchMrpResultsQuery(
-            Optional.ofNullable(executionDate).map(LocalDate::parse),
+            Optional.ofNullable(dataMrp).map(LocalDate::parse),
             Optional.ofNullable(materialCode),
             page,
             pageSize

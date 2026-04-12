@@ -1,12 +1,20 @@
 package com.oncoprod.mrp.adapter.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "material")
+@Getter
+@Setter
+@NoArgsConstructor
 public class MaterialJpaEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,27 +41,6 @@ public class MaterialJpaEntity {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
-    public MaterialJpaEntity() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
-    public BigDecimal getFactoryPrice() { return factoryPrice; }
-    public void setFactoryPrice(BigDecimal factoryPrice) { this.factoryPrice = factoryPrice; }
-    public BigDecimal getSurcharge() { return surcharge; }
-    public void setSurcharge(BigDecimal surcharge) { this.surcharge = surcharge; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
     @PrePersist
     void prePersist() {

@@ -1,13 +1,21 @@
 package com.oncoprod.mrp.adapter.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "mrp_result")
+@Getter
+@Setter
+@NoArgsConstructor
 public class MrpResultJpaEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -48,32 +56,14 @@ public class MrpResultJpaEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    public MrpResultJpaEntity() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public LocalDate getExecutionDate() { return executionDate; }
-    public void setExecutionDate(LocalDate executionDate) { this.executionDate = executionDate; }
-    public MaterialJpaEntity getMaterial() { return material; }
-    public void setMaterial(MaterialJpaEntity material) { this.material = material; }
-    public DistributionCenterJpaEntity getCenter() { return center; }
-    public void setCenter(DistributionCenterJpaEntity center) { this.center = center; }
-    public BigDecimal getNetPrice() { return netPrice; }
-    public void setNetPrice(BigDecimal netPrice) { this.netPrice = netPrice; }
-    public BigDecimal getProposedQuantity() { return proposedQuantity; }
-    public void setProposedQuantity(BigDecimal proposedQuantity) { this.proposedQuantity = proposedQuantity; }
-    public PremiseJpaEntity getPremise() { return premise; }
-    public void setPremise(PremiseJpaEntity premise) { this.premise = premise; }
-    public BigDecimal getDaysProjectedStock() { return daysProjectedStock; }
-    public void setDaysProjectedStock(BigDecimal daysProjectedStock) { this.daysProjectedStock = daysProjectedStock; }
-    public String getRiskLevel30Days() { return riskLevel30Days; }
-    public void setRiskLevel30Days(String riskLevel30Days) { this.riskLevel30Days = riskLevel30Days; }
-    public String getRiskLevel60Days() { return riskLevel60Days; }
-    public void setRiskLevel60Days(String riskLevel60Days) { this.riskLevel60Days = riskLevel60Days; }
-
     @PrePersist
-    void prePersist() { createdAt = LocalDateTime.now(); updatedAt = LocalDateTime.now(); }
+    void prePersist() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
 
     @PreUpdate
-    void preUpdate() { updatedAt = LocalDateTime.now(); }
+    void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }
